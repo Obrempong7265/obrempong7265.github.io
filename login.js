@@ -382,7 +382,12 @@ if (connectWalletBtn && walletStatus) {
                 ["username", "payments", "wallet_address"],
                 onIncompletePaymentFound
             );
-            alert("FULL AUTH:\n" + JSON.stringify(auth, null, 2));
+            try {
+    const wallets = await Pi.Wallet.getUserMigratedWalletAddresses();
+    alert("WALLETS FROM Pi.Wallet:\n" + JSON.stringify(wallets, null, 2));
+} catch(e) {
+    alert("Pi.Wallet method failed:\n" + e.message);
+            }
 
             const address = auth.user.wallet_address;
 
