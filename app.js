@@ -1,3 +1,12 @@
+// ==========================================
+// PI SDK - MUST BE FIRST
+// ==========================================
+if (window.Pi) {
+    Pi.init({ version: "2.0", sandbox: true });
+    console.log("Video City: Pi.init done - Sandbox true");
+} else {
+    console.error("Video City: Pi SDK not loaded - check index.html");
+}
 document.addEventListener(
     "DOMContentLoaded",
     async function () {
