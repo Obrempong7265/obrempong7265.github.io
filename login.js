@@ -358,21 +358,14 @@ console.log(
 
 /* VIDEO CITY — CONNECT PI WALLET */
 
-const connectWalletBtn =
-    document.getElementById("connectWalletBtn");
-
-const walletStatus =
-    document.getElementById("walletStatus");
+const connectWalletBtn = document.getElementById("connectWalletBtn");
+const walletStatus = document.getElementById("walletStatus");
 
 if (connectWalletBtn && walletStatus) {
     connectWalletBtn.addEventListener("click", async function () {
 
-        if (!window.Pi ||
-            !Pi.Wallet ||
-            typeof Pi.Wallet.getUserMigratedWalletAddresses !== "function") {
-
-            walletStatus.textContent =
-                "Wallet connection is unavailable in this Pi SDK.";
+        if (typeof Pi === "undefined") {
+            walletStatus.textContent = "Pi SDK not found.";
             return;
         }
 
@@ -380,56 +373,35 @@ if (connectWalletBtn && walletStatus) {
         connectWalletBtn.textContent = "Checking wallet...";
 
         try {
-            
-            const result =
-                
-                await Pi.Wallet.getUserMigratedWalletAddresses();
+            function onIncompletePaymentFound(payment) {
+                console.log("Incomplete payment:", payment);
+            }
 
-            const wallets =
-                result && Array.isArray(result.wallets)
-                    ? result.wallets
-                    : [];
+            // This is the correct browser way to get wallet address
+            const auth = await Pi.authenticate(
+                ["username", "payments", "wallet_address"],
+                onIncompletePaymentFound
+            );
 
-            if (wallets.length === 0 || !wallets[0].publicKey) {
-                walletStatus.textContent =
-                    "No migrated wallet address was returned.";
+            const address = auth.user.wallet_address;
+
+            if (!address) {
+                walletStatus.textContent = "No wallet address returned. Is your wallet migrated?";
+                connectWalletBtn.textContent = "🔗 Connect Wallet";
                 return;
             }
 
-            const address = wallets[0].publicKey;
+            sessionStorage.setItem("videoCityWalletAddress", address);
 
-            sessionStorage.setItem(
-                "videoCityWalletAddress",
-                address
-            );
-
-            const shortAddress =
-                address.slice(0, 6) + "…" + address.slice(-4);
-
-            walletStatus.textContent =
-                "🟢 Connected: " + shortAddress;
-
-            connectWalletBtn.textContent =
-                "✓ Wallet Connected";
+            const shortAddress = address.slice(0, 6) + "…" + address.slice(-4);
+            walletStatus.textContent = "🟢 Connected: " + shortAddress;
+            connectWalletBtn.textContent = "✓ Wallet Connected";
 
         } catch (error) {
-            const errorMessage =
-                error && error.message
-                    ? error.message
-                    : String(error);
-
-            walletStatus.textContent =
-                "Wallet lookup failed: " + errorMessage;
-
-            connectWalletBtn.textContent =
-                "🔗 Connect Wallet";
-
-            alert(
-                "Wallet lookup failed:\n" + errorMessage
-            );
+            walletStatus.textContent = "Wallet lookup failed: " + (error.message || error);
+            connectWalletBtn.textContent = "🔗 Connect Wallet";
         } finally {
             connectWalletBtn.disabled = false;
         }
     });
-}
-
+                                      }
