@@ -382,13 +382,17 @@ if (connectWalletBtn && walletStatus) {
                 ["username", "payments", "wallet_address"],
                 onIncompletePaymentFound
             );
-            try {
-    const wallets = await Pi.Wallet.getUserMigratedWalletAddresses();
-    alert("WALLETS FROM Pi.Wallet:\n" + JSON.stringify(wallets, null, 2));
-} catch(e) {
-    alert("Pi.Wallet method failed:\n" + e.message);
-            }
+            let walletAddress = auth.user.wallet_address || null;
 
+if (!walletAddress) {
+    walletAddress = prompt("Pi did not return your wallet.\n\nPaste your migrated wallet address (starts with G) from Pi Browser > Wallet:");
+}
+
+if (walletAddress) {
+    sessionStorage.setItem("videoCityWalletAddress", walletAddress);
+    alert("Wallet saved:\n" + walletAddress);
+}
+            
             const address = auth.user.wallet_address;
 
             if (!address) {
