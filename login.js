@@ -382,6 +382,7 @@ if (connectWalletBtn && walletStatus) {
                 ["username", "payments", "wallet_address"],
                 onIncompletePaymentFound
             );
+            alert("FULL AUTH:\n" + JSON.stringify(auth, null, 2));
 
             const address = auth.user.wallet_address;
 
