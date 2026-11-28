@@ -2,7 +2,7 @@
 // VIDEO CITY - PI LOGIN
 // ==========================================
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function () { 
 
 const loginBtn =
     document.getElementById("loginBtn");
