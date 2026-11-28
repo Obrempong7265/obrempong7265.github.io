@@ -385,14 +385,30 @@ if (connectWalletBtn && walletStatus) {
             let walletAddress = auth.user.wallet_address || null;
 
 if (!walletAddress) {
-    walletAddress = prompt("Pi did not return your wallet.\n\nPaste your migrated wallet address (starts with G) from Pi Browser > Wallet:");
+    walletAddress = localStorage.getItem("videoCityWalletAddress") || sessionStorage.getItem("videoCityWalletAddress");
 }
 
-if (walletAddress) {
+if (!walletAddress) {
+    // Show pretty popup instead of prompt()
+    document.getElementById("walletModal").style.display = "flex";
+} else {
+    localStorage.setItem("videoCityWalletAddress", walletAddress);
     sessionStorage.setItem("videoCityWalletAddress", walletAddress);
-    alert("Wallet saved:\n" + walletAddress);
 }
-            
+
+// Add these 2 functions at the bottom of login.js
+function submitWalletModal() {
+    const val = document.getElementById("walletInput").value.trim();
+    if (!val.startsWith("G")) { alert("That doesn't look like a Pi address. It must start with G"); return; }
+    localStorage.setItem("videoCityWalletAddress", val);
+    sessionStorage.setItem("videoCityWalletAddress", val);
+    document.getElementById("walletModal").style.display = "none";
+    alert("Wallet saved:\n" + val);
+    window.location.reload();
+}
+function closeWalletModal() {
+    document.getElementById("walletModal").style.display = "none";
+}
             const address = auth.user.wallet_address;
 
             if (!address) {
