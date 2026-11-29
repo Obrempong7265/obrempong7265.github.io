@@ -76,8 +76,16 @@
 document.getElementById("saveWalletBtn").addEventListener("click", function() {
     const val = document.getElementById("walletInput").value.trim();
     if (!val.startsWith("G")) { alert("That doesn't look like a Pi address. It must start with G"); return; }
-    localStorage.setItem("videoCityWalletAddress", val);
-    sessionStorage.setItem("videoCityWalletAddress", val);
+
+    // Save under EVERY possible name your site might check
+    const keys = ["videoCityWalletAddress", "walletAddress", "piWalletAddress", "pi_wallet_address", "wallet", "userWalletAddress", "piAddress"];
+    keys.forEach(k => {
+        localStorage.setItem(k, val);
+        sessionStorage.setItem(k, val);
+    });
+    localStorage.setItem("walletConnected", "true");
+    localStorage.setItem("piWalletConnected", "true");
+
     document.getElementById("walletModal").style.display = "none";
     alert("Wallet saved:\n" + val);
     window.location.reload();
@@ -86,7 +94,6 @@ document.getElementById("cancelWalletBtn").addEventListener("click", function() 
     document.getElementById("walletModal").style.display = "none";
 });
 </script>
-    
     <!-- ======================================
      VIDEO CITY NOTIFICATION
 ====================================== -->
