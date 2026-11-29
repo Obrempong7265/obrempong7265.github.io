@@ -61,6 +61,16 @@
 
 
 <body>
+    <div id="walletModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#121212; border:1px solid #FFD700; border-radius:20px; padding:24px; width:100%; max-width:380px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.6);">
+    <div style="font-size:40px;">👛</div>
+    <h3 style="color:#FFD700; margin:10px 0 8px; font-size:20px;">Connect Pi Wallet</h3>
+    <p style="color:#ccc; font-size:13px; line-height:1.5; margin:0 0 16px;">Pi didn't return your wallet.<br>Paste your migrated wallet address below:</p>
+    <input id="walletInput" placeholder="Paste G... address here" style="width:100%; padding:14px; border-radius:12px; border:1px solid #333; background:#1e1e1e; color:#fff; font-size:14px; outline:none; box-sizing:border-box;" />
+    <button onclick="submitWalletModal()" style="width:100%; margin-top:14px; padding:14px; border:none; border-radius:12px; background:#FFD700; color:#000; font-weight:800; font-size:15px;">Save Wallet</button>
+    <button onclick="closeWalletModal()" style="width:100%; margin-top:8px; padding:10px; border:none; background:transparent; color:#999; font-size:13px;">Cancel</button>
+  </div>
+</div>
     <!-- ======================================
      VIDEO CITY NOTIFICATION
 ====================================== -->
