@@ -126,31 +126,52 @@ window.addEventListener("load", function() {
   });
 });
     </script>
+    
     <script>
-// Fix the "Not Connected" label
+// Hide wallet address when NOT logged in
 window.addEventListener("load", function() {
   setTimeout(function() {
-    const saved = localStorage.getItem("videoCityWalletAddress");
-    if (!saved) return;
+    const saved = localStorage.getItem("videoCityWalletAddress") || localStorage.getItem("walletAddress");
+    const isLoggedIn = localStorage.getItem("piUser") || localStorage.getItem("piUsername") || localStorage.getItem("currentUser") || localStorage.getItem("videoCityUser") || localStorage.getItem("piAccessToken") || sessionStorage.getItem("piUser");
 
-    document.querySelectorAll("p, span, div, small, b").forEach(el => {
-      if (el.children.length === 0 && el.textContent.trim() === "Not Connected") {
-        el.textContent = "Connected";
-        el.style.color = "#00ff88";
+    // Find any element that shows a Pi wallet address (starts with G and is long)
+    document.querySelectorAll("p, span, div, small").forEach(el => {
+      if (el.children.length !== 0) return;
+      const text = el.textContent.trim();
+      // Is this a wallet address? Starts with G + long, or contains GBIA...
+      const isWallet = (text.startsWith("G") && text.length > 30) || (text.startsWith("GB") && text.length > 20);
+
+      if (isWallet) {
+        if (!isLoggedIn) {
+          // NOT LOGGED IN -> Hide it
+          el.textContent = "Login with Pi to view wallet";
+          el.style.color = "#999";
+          el.style.fontSize = "12px";
+          el.style.wordBreak = "break-word";
+        } else {
+          // LOGGED IN -> Show real address
+          if (saved) el.textContent = saved;
+        }
       }
-      if (el.textContent.includes("Not Connected") && el.textContent.includes("Wallet")) {
-        el.innerHTML = el.innerHTML.replace("Not Connected", "Connected");
+
+      // Also fix status text
+      if (text === "Connected" || text === "Not Connected") {
+        if (!isLoggedIn) {
+          el.textContent = "Not Connected";
+          el.style.color = "#ff4444";
+        }
       }
     });
 
-    // Make the red dot green
-    document.querySelectorAll("*").forEach(el => {
-      const style = window.getComputedStyle(el);
-      if (el.textContent.trim() === "🔴" || el.textContent.trim() === "●") {
-        el.textContent = "🟢";
-      }
-    });
-  }, 500);
+    // Also fix the button at top - if not logged in, show "Connect Wallet" not the address
+    if (!isLoggedIn) {
+      document.querySelectorAll("button").forEach(b => {
+        if ((b.innerText || "").includes("GB") || (b.innerText || "").includes("👛 G")) {
+          b.innerText = "Connect Wallet";
+        }
+      });
+    }
+  }, 800);
 });
 </script>
     <!-- ======================================
