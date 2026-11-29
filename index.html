@@ -126,6 +126,33 @@ window.addEventListener("load", function() {
   });
 });
     </script>
+    <script>
+// Fix the "Not Connected" label
+window.addEventListener("load", function() {
+  setTimeout(function() {
+    const saved = localStorage.getItem("videoCityWalletAddress");
+    if (!saved) return;
+
+    document.querySelectorAll("p, span, div, small, b").forEach(el => {
+      if (el.children.length === 0 && el.textContent.trim() === "Not Connected") {
+        el.textContent = "Connected";
+        el.style.color = "#00ff88";
+      }
+      if (el.textContent.includes("Not Connected") && el.textContent.includes("Wallet")) {
+        el.innerHTML = el.innerHTML.replace("Not Connected", "Connected");
+      }
+    });
+
+    // Make the red dot green
+    document.querySelectorAll("*").forEach(el => {
+      const style = window.getComputedStyle(el);
+      if (el.textContent.trim() === "🔴" || el.textContent.trim() === "●") {
+        el.textContent = "🟢";
+      }
+    });
+  }, 500);
+});
+</script>
     <!-- ======================================
      VIDEO CITY NOTIFICATION
 ====================================== -->
