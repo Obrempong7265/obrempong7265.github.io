@@ -94,6 +94,38 @@ document.getElementById("cancelWalletBtn").addEventListener("click", function() 
     document.getElementById("walletModal").style.display = "none";
 });
 </script>
+    <script>
+// Make EVERY Connect Wallet button open the modal
+document.addEventListener("click", function(e) {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const text = (btn.innerText || "").toLowerCase();
+  if (text.includes("connect wallet") || text.includes("connect pi") || text.includes("link wallet")) {
+    e.preventDefault();
+    const modal = document.getElementById("walletModal");
+    const input = document.getElementById("walletInput");
+    if (input) input.value = localStorage.getItem("videoCityWalletAddress") || "";
+    if (modal) modal.style.display = "flex";
+  }
+});
+
+// Show saved wallet on page load - WITHOUT breaking buttons
+window.addEventListener("load", function() {
+  const saved = localStorage.getItem("videoCityWalletAddress") || localStorage.getItem("walletAddress") || localStorage.getItem("piWalletAddress");
+  if (!saved) return;
+  document.querySelectorAll("button").forEach(b => {
+    if ((b.innerText || "").toLowerCase().includes("connect wallet")) {
+      b.innerText = "👛 " + saved.slice(0, 6) + "..." + saved.slice(-4);
+    }
+  });
+  // Fix "No wallet address" text safely
+  document.querySelectorAll("p, span, div, small").forEach(el => {
+    if (el.children.length === 0 && el.textContent.includes("No wallet address")) {
+      el.textContent = "Wallet: " + saved.slice(0, 6) + "..." + saved.slice(-4);
+    }
+  });
+});
+    </script>
     <!-- ======================================
      VIDEO CITY NOTIFICATION
 ====================================== -->
