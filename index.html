@@ -108,16 +108,47 @@ document.addEventListener("click", function(e) {
     if (modal) modal.style.display = "flex";
   }
 });
-
-// Show saved wallet on page load - WITHOUT breaking buttons
+<script>
+// FINAL - Show wallet + fix Connected + fix dot
 window.addEventListener("load", function() {
-  const saved = localStorage.getItem("videoCityWalletAddress") || localStorage.getItem("walletAddress") || localStorage.getItem("piWalletAddress");
-  if (!saved) return;
-  document.querySelectorAll("button").forEach(b => {
-    if ((b.innerText || "").toLowerCase().includes("connect wallet")) {
-      b.innerText = "👛 " + saved.slice(0, 6) + "..." + saved.slice(-4);
-    }
-  });
+  setTimeout(function() {
+    const saved = localStorage.getItem("videoCityWalletAddress") || localStorage.getItem("walletAddress") || localStorage.getItem("piWalletAddress");
+    if (!saved) return;
+
+    // 1. Fix buttons
+    document.querySelectorAll("button").forEach(b => {
+      if ((b.innerText || "").toLowerCase().includes("connect wallet")) {
+        b.innerText = "👛 " + saved.slice(0, 6) + "..." + saved.slice(-4);
+      }
+    });
+
+    // 2. Fix "No wallet address"
+    document.querySelectorAll("p, span, div, small").forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes("No wallet address")) {
+        el.textContent = "Wallet: " + saved.slice(0, 6) + "..." + saved.slice(-4);
+      }
+    });
+
+    // 3. Fix "Not Connected" -> Connected + GREEN dot
+    document.querySelectorAll("p, span, div, small").forEach(el => {
+      if (el.children.length === 0 && el.textContent.trim() === "Not Connected") {
+        el.textContent = "Connected";
+        el.style.color = "#00ff88";
+        // Find dot in same row - it's the sibling before it
+        const parent = el.parentElement;
+        if (parent) {
+          parent.querySelectorAll("div, span, i").forEach(dot => {
+            if (dot.offsetWidth <= 16 && dot.offsetHeight <= 16 && dot !== el) {
+              dot.style.background = "#00ff88";
+              dot.style.backgroundColor = "#00ff88";
+            }
+          });
+        }
+      }
+    });
+  }, 800);
+});
+</script>
   // Fix "No wallet address" text safely
   document.querySelectorAll("p, span, div, small").forEach(el => {
     if (el.children.length === 0 && el.textContent.includes("No wallet address")) {
