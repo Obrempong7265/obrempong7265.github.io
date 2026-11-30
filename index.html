@@ -77,15 +77,11 @@
 document.getElementById("saveWalletBtn").addEventListener("click", function() {
     const val = document.getElementById("walletInput").value.trim();
     if (!val.startsWith("G")) { alert("That doesn't look like a Pi address. It must start with G"); return; }
-    const keys = ["videoCityWalletAddress", "walletAddress", "piWalletAddress", "pi_wallet_address", "wallet", "userWalletAddress", "piAddress"];
-    keys.forEach(k => {
-        localStorage.setItem(k, val);
-        sessionStorage.setItem(k, val);
-    });
-    localStorage.setItem("walletConnected", "true");
-    localStorage.setItem("piWalletConnected", "true");
+    // Save this as an address for reference only; it does not verify wallet ownership.
+    localStorage.setItem("videoCityWalletAddress", val);
+    sessionStorage.setItem("videoCityWalletAddress", val);
     document.getElementById("walletModal").style.display = "none";
-    alert("Wallet saved:\n" + val);
+    alert("Address saved for reference. Connect through Pi to verify the wallet.");
     window.location.reload();
 });
 document.getElementById("cancelWalletBtn").addEventListener("click", function() {
@@ -93,75 +89,7 @@ document.getElementById("cancelWalletBtn").addEventListener("click", function() 
 });
 </script>
 
-<script>
-// SCRIPT 2 - FINAL: Open modal + Show wallet + Connected + Green dot
-document.addEventListener("click", function(e) {
-  const btn = e.target.closest("button");
-  if (!btn) return;
-  const text = (btn.innerText || "").toLowerCase();
-  if (text.includes("connect wallet") || text.includes("connect pi") || text.includes("link wallet")) {
-    e.preventDefault();
-    const modal = document.getElementById("walletModal");
-    const input = document.getElementById("walletInput");
-    if (input) input.value = localStorage.getItem("videoCityWalletAddress") || "";
-    if (modal) modal.style.display = "flex";
-  }
-});
-
-window.addEventListener("load", function() {
-  setTimeout(function() {
-    const saved = localStorage.getItem("videoCityWalletAddress") || localStorage.getItem("walletAddress") || localStorage.getItem("piWalletAddress");
-    if (!saved) return;
-
-    // 1. Fix buttons
-    document.querySelectorAll("button").forEach(b => {
-      if ((b.innerText || "").toLowerCase().includes("connect wallet")) {
-        b.innerText = "👛 " + saved.slice(0, 6) + "..." + saved.slice(-4);
-      }
-    });
-
-    // 2. Fix "No wallet address"
-    document.querySelectorAll("p, span, div, small").forEach(el => {
-      if (el.children.length === 0 && el.textContent.includes("No wallet address")) {
-        el.textContent = "Wallet: " + saved.slice(0, 6) + "..." + saved.slice(-4);
-      }
-    });
-
-<script>
-// FIX - Force Pi Wallet box to Connected + Green dot (paste this AFTER Script 2)
-window.addEventListener("load", function() {
-  setTimeout(function() {
-    const saved = localStorage.getItem("videoCityWalletAddress") || localStorage.getItem("walletAddress");
-    if (!saved) return;
-
-    // Walk through EVERY text node on the page
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while (node = walker.nextNode()) {
-      if (node.textContent.includes("Not Connected")) {
-        node.textContent = node.textContent.replace("Not Connected", "Connected");
-        // Find the parent box
-        let parent = node.parentElement;
-        if (parent) parent.style.color = "#00ff88";
-        // Go up 3 levels to find the dot
-        let box = node.parentElement;
-        for (let i = 0; i < 3 && box; i++) box = box.parentElement;
-        if (box) {
-          box.querySelectorAll("div, span, i").forEach(dot => {
-            const cs = window.getComputedStyle(dot);
-            // If it's a small round dot with red background
-            if (dot.offsetWidth <= 18 && dot.offsetHeight <= 18) {
-              dot.style.background = "#00ff88";
-              dot.style.backgroundColor = "#00ff88";
-              dot.style.borderColor = "#00ff88";
-            }
-          });
-        }
-      }
-    }
-  }, 1000);
-});
-</script>
+<!-- Removed conflicting wallet-display script. login.js now controls the verified wallet status. -->
     <!-- ======================================
      VIDEO CITY NOTIFICATION
 ====================================== -->
