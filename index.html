@@ -82,7 +82,7 @@ document.getElementById("saveWalletBtn").addEventListener("click", function() {
     sessionStorage.setItem("videoCityWalletAddress", val);
     document.getElementById("walletModal").style.display = "none";
     alert("Address saved for reference. Connect through Pi to verify the wallet.");
-    window.location.reload();
+    // Do not reload the app here; saving a reference address does not connect the wallet.
 });
 document.getElementById("cancelWalletBtn").addEventListener("click", function() {
     document.getElementById("walletModal").style.display = "none";
