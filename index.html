@@ -127,23 +127,39 @@ window.addEventListener("load", function() {
       }
     });
 
-    // 3. Fix "Not Connected" -> Connected + GREEN dot
-    document.querySelectorAll("p, span, div, small").forEach(el => {
-      if (el.children.length === 0 && el.textContent.trim() === "Not Connected") {
-        el.textContent = "Connected";
-        el.style.color = "#00ff88";
-        const parent = el.parentElement;
-        if (parent) {
-          parent.querySelectorAll("div, span, i").forEach(dot => {
-            if (dot.offsetWidth <= 16 && dot.offsetHeight <= 16 && dot !== el) {
+<script>
+// FIX - Force Pi Wallet box to Connected + Green dot (paste this AFTER Script 2)
+window.addEventListener("load", function() {
+  setTimeout(function() {
+    const saved = localStorage.getItem("videoCityWalletAddress") || localStorage.getItem("walletAddress");
+    if (!saved) return;
+
+    // Walk through EVERY text node on the page
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while (node = walker.nextNode()) {
+      if (node.textContent.includes("Not Connected")) {
+        node.textContent = node.textContent.replace("Not Connected", "Connected");
+        // Find the parent box
+        let parent = node.parentElement;
+        if (parent) parent.style.color = "#00ff88";
+        // Go up 3 levels to find the dot
+        let box = node.parentElement;
+        for (let i = 0; i < 3 && box; i++) box = box.parentElement;
+        if (box) {
+          box.querySelectorAll("div, span, i").forEach(dot => {
+            const cs = window.getComputedStyle(dot);
+            // If it's a small round dot with red background
+            if (dot.offsetWidth <= 18 && dot.offsetHeight <= 18) {
               dot.style.background = "#00ff88";
               dot.style.backgroundColor = "#00ff88";
+              dot.style.borderColor = "#00ff88";
             }
           });
         }
       }
-    });
-  }, 800);
+    }
+  }, 1000);
 });
 </script>
     <!-- ======================================
