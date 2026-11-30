@@ -356,16 +356,23 @@ console.log(
 
 });
 
-/* VIDEO CITY — CONNECT PI WALLET */
+/* VIDEO CITY — CONNECT PI WALLET
+   Only show green when Pi authentication returns a wallet address. */
+document.addEventListener("DOMContentLoaded", function () {
+    const connectWalletBtn = document.getElementById("connectWalletBtn");
+    const walletStatus = document.getElementById("walletStatus");
 
-const connectWalletBtn = document.getElementById("connectWalletBtn");
-const walletStatus = document.getElementById("walletStatus");
+    if (!connectWalletBtn || !walletStatus) return;
 
-if (connectWalletBtn && walletStatus) {
+    function showDisconnected(message) {
+        walletStatus.textContent = "🔴 " + (message || "Not Connected");
+        walletStatus.style.color = "#ff4d4f";
+        connectWalletBtn.textContent = "🔗 Connect Wallet";
+    }
+
     connectWalletBtn.addEventListener("click", async function () {
-
         if (typeof Pi === "undefined") {
-            walletStatus.textContent = "Pi SDK not found.";
+            showDisconnected("Pi SDK not found.");
             return;
         }
 
@@ -373,61 +380,33 @@ if (connectWalletBtn && walletStatus) {
         connectWalletBtn.textContent = "Checking wallet...";
 
         try {
-            function onIncompletePaymentFound(payment) {
-                console.log("Incomplete payment:", payment);
-            }
-
-            // This is the correct browser way to get wallet address
             const auth = await Pi.authenticate(
                 ["username", "payments", "wallet_address"],
-                onIncompletePaymentFound
+                function (payment) {
+                    console.log("Incomplete payment:", payment);
+                }
             );
-            let walletAddress = auth.user.wallet_address || null;
 
-if (!walletAddress) {
-    walletAddress = localStorage.getItem("videoCityWalletAddress") || sessionStorage.getItem("videoCityWalletAddress");
-}
-
-if (!walletAddress) {
-    // Show pretty popup instead of prompt()
-    document.getElementById("walletModal").style.display = "flex";
-} else {
-    localStorage.setItem("videoCityWalletAddress", walletAddress);
-    sessionStorage.setItem("videoCityWalletAddress", walletAddress);
-}
-
-// Add these 2 functions at the bottom of login.js
-function submitWalletModal() {
-    const val = document.getElementById("walletInput").value.trim();
-    if (!val.startsWith("G")) { alert("That doesn't look like a Pi address. It must start with G"); return; }
-    localStorage.setItem("videoCityWalletAddress", val);
-    sessionStorage.setItem("videoCityWalletAddress", val);
-    document.getElementById("walletModal").style.display = "none";
-    alert("Wallet saved:\n" + val);
-    window.location.reload();
-}
-function closeWalletModal() {
-    document.getElementById("walletModal").style.display = "none";
-}
-            const address = auth.user.wallet_address;
-
+            const address = auth && auth.user && auth.user.wallet_address;
             if (!address) {
-                walletStatus.textContent = "No wallet address returned. Is your wallet migrated?";
-                connectWalletBtn.textContent = "🔗 Connect Wallet";
+                showDisconnected("No wallet address returned. Try again in Pi Browser.");
+                const modal = document.getElementById("walletModal");
+                if (modal) modal.style.display = "flex";
                 return;
             }
 
+            localStorage.setItem("videoCityWalletAddress", address);
             sessionStorage.setItem("videoCityWalletAddress", address);
 
             const shortAddress = address.slice(0, 6) + "…" + address.slice(-4);
             walletStatus.textContent = "🟢 Connected: " + shortAddress;
+            walletStatus.style.color = "#22c55e";
             connectWalletBtn.textContent = "✓ Wallet Connected";
-
         } catch (error) {
-            walletStatus.textContent = "Wallet lookup failed: " + (error.message || error);
-            connectWalletBtn.textContent = "🔗 Connect Wallet";
+            console.error("Video City wallet connection error:", error);
+            showDisconnected("Wallet connection failed. Please try again.");
         } finally {
             connectWalletBtn.disabled = false;
         }
     });
-                                      }
+});
